@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibe Coding Selector</title>
+    <!--
+    /**
+     * @copyright Tomda (https://www.tomda.top)
+     * @copyright UIED技术团队 (https://fsuied.com)
+     * @author UIED技术团队
+     * @createDate 2026-04-15
+     */
+    -->
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="panel-head">
+        <div class="panel-head-main">
+          <span id="popupDot" class="panel-dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" aria-label="logo">
+              <path d="M7 17L17 7M9 7h8v8" fill="none" stroke="#d6d8df" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h1 id="titleText" class="title">Vibe Coding Selector</h1>
+        </div>
+        <div class="locale-switch" role="group" aria-label="language switch">
+          <button id="localeZhBtn" class="locale-btn" type="button" data-locale="zh-CN">中</button>
+          <button id="localeEnBtn" class="locale-btn" type="button" data-locale="en-US">EN</button>
+        </div>
+      </header>
+      <p id="statusText" class="status">正在连接当前页面...</p>
+
+      <section class="actions">
+        <button id="openAndPickBtn" class="btn btn-primary" type="button">开启并选择</button>
+        <button id="openOnlyBtn" class="btn" type="button">仅显示工具条</button>
+        <button id="togglePickBtn" class="btn" type="button">切换选择</button>
+        <button id="closeToolbarBtn" class="btn" type="button">关闭工具条</button>
+      </section>
+
+      <p id="toastText" class="toast"></p>
+      <p id="descText" class="desc">输入提示词与复制 Prompt 在页面工具条中完成。</p>
+      <p class="copyright">© <a href="https://tomda.top/" target="_blank" rel="noopener noreferrer">Tomda</a> · <a href="https://fsuied.com/" target="_blank" rel="noopener noreferrer">Vibe Coding社区</a> · <a href="https://www.uied.cn/" target="_blank" rel="noopener noreferrer">AI学习</a></p>
+    </main>
+    <script src="./popup.js"></script>
+  </body>
+</html>
