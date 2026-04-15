@@ -30,11 +30,7 @@ Use the popup to open the in-page toolbar, select elements, add change notes, an
 1. 打开 Chrome，进入 `chrome://extensions`
 2. 开启右上角“开发者模式”
 3. 点击“加载已解压的扩展程序”
-4. 选择目录：
-
-```text
-/Users/tangxiaoda/Desktop/网站备份/Google plugin/vibe coding
-```
+4. 选择当前项目目录（`manifest.json` 所在目录）
 
 ## 使用步骤
 
