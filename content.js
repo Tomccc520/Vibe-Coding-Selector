@@ -334,18 +334,22 @@ function ensureToolbarStyle() {
     }
     #${SELECTOR_TOOLBAR_ID} .spc-actions {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 0 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-btn {
       appearance: none;
       border: 1px solid #e0e0e0;
-      border-radius: 20px;
+      border-radius: 999px;
       background: #ffffff;
-      color: #888888;
+      color: #6b7280;
       font-size: 10px;
-      padding: 3px 10px;
+      font-weight: 600;
+      height: 28px;
+      padding: 0 12px;
       cursor: pointer;
       transition: color 100ms, border-color 100ms, background 100ms;
     }
@@ -354,8 +358,8 @@ function ensureToolbarStyle() {
       cursor: not-allowed;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-btn:hover:not(:disabled) {
-      color: #333333;
-      border-color: #bdbdbd;
+      color: #111827;
+      border-color: #cdd3dd;
       background: #f5f5f5;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-prompt-wrap {
@@ -501,30 +505,39 @@ function ensureToolbarStyle() {
       border-color: #111111;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-copy-btn {
-      display: block;
-      width: calc(100% - 16px);
-      margin: 8px 8px 0;
-      padding: 8px 0;
-      border: none;
-      border-radius: 8px;
-      background: #111111;
+      appearance: none;
+      border: 1px solid #111111;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1f2937 0%, #111111 100%);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.02em;
+      height: 28px;
+      padding: 0 14px;
       cursor: pointer;
-      transition: background 150ms, transform 100ms;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 2px 4px rgba(17, 24, 39, 0.2);
+      transition: border-color 120ms, filter 120ms, transform 100ms, box-shadow 120ms;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-copy-btn:hover {
-      background: #333333;
+      border-color: #374151;
+      filter: brightness(1.04);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 4px 8px rgba(17, 24, 39, 0.24);
     }
     #${SELECTOR_TOOLBAR_ID} .spc-copy-btn:active {
       transform: scale(0.97);
     }
     #${SELECTOR_TOOLBAR_ID} .spc-copy-btn:disabled {
-      background: #e0e0e0;
+      border-color: #d1d5db;
+      background: #e5e7eb;
       color: #aaaaaa;
       cursor: default;
+      box-shadow: none;
+      filter: none;
       transform: none;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-footer {
@@ -746,8 +759,8 @@ function ensureToolbarElement() {
       <div class="spc-list" data-role="list"></div>
       <div class="spc-actions">
         <button type="button" class="spc-btn" data-role="clear">${getLocaleText("clearButton")}</button>
+        <button type="button" class="spc-copy-btn" data-role="copy">${getLocaleText("copyPromptButton")}</button>
       </div>
-      <button type="button" class="spc-copy-btn" data-role="copy">${getLocaleText("copyPromptButton")}</button>
       <div class="spc-toast" data-role="toast"></div>
       <div class="spc-footer" data-role="footer">${getToolbarFooterHtml()}</div>
     </div>
