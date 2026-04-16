@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vibe Coding Selector",
   "description": "插件弹窗开启页面工具条，支持提示词输入与复制 Prompt。",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "permissions": ["activeTab", "tabs", "scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "icons": {

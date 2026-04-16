@@ -115,6 +115,11 @@ let toolbarElement = null;
 let toastTimer = null;
 let toolbarRefs = null;
 let currentLocale = DEFAULT_LOCALE;
+let draggingToolbar = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragOriginLeft = 0;
+let dragOriginTop = 0;
 
 /**
  * 判断是否为支持的语言编码。
@@ -208,6 +213,22 @@ function applyLocaleToToolbar() {
 }
 
 /**
+ * 根据当前状态刷新页面根节点鼠标光标。
+ * 拖拽优先级高于选择模式，避免出现光标冲突。
+ */
+function applyDocumentCursorStyle() {
+  if (draggingToolbar) {
+    document.documentElement.style.cursor = "grabbing";
+    return;
+  }
+  if (pickerEnabled) {
+    document.documentElement.style.cursor = "crosshair";
+    return;
+  }
+  document.documentElement.style.cursor = "";
+}
+
+/**
  * 将数值限制在指定区间内。
  * @param {number} value 原始值
  * @param {number} min 最小值
@@ -265,6 +286,13 @@ function ensureToolbarStyle() {
       padding: 0 6px 0 10px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.05);
       background: #ffffff;
+      cursor: grab;
+    }
+    #${SELECTOR_TOOLBAR_ID} .spc-header:active {
+      cursor: grabbing;
+    }
+    #${SELECTOR_TOOLBAR_ID}.spc-dragging .spc-header {
+      cursor: grabbing;
     }
     #${SELECTOR_TOOLBAR_ID} .spc-title-wrap {
       display: flex;
@@ -728,6 +756,98 @@ function setToast(text, isError = false) {
 }
 
 /**
+ * 判断目标节点是否允许触发工具条拖拽。
+ * 头部空白区域可拖动，按钮与可交互控件不参与拖拽。
+ * @param {EventTarget|null} target 事件目标
+ * @returns {boolean}
+ */
+function canStartToolbarDrag(target) {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+  return !target.closest("button, input, textarea, select, a, [role='button'], .spc-panel-actions");
+}
+
+/**
+ * 停止工具条拖拽并清理事件绑定。
+ */
+function stopToolbarDrag() {
+  if (!draggingToolbar) {
+    return;
+  }
+  draggingToolbar = false;
+  if (toolbarElement) {
+    toolbarElement.classList.remove("spc-dragging");
+  }
+  document.removeEventListener("mousemove", handleToolbarDragMove, true);
+  document.removeEventListener("mouseup", handleToolbarDragEnd, true);
+  applyDocumentCursorStyle();
+}
+
+/**
+ * 处理工具条拖拽开始。
+ * @param {MouseEvent} event 鼠标事件
+ */
+function handleToolbarDragStart(event) {
+  if (!toolbarElement || event.button !== 0) {
+    return;
+  }
+  if (!canStartToolbarDrag(event.target)) {
+    return;
+  }
+  const rect = toolbarElement.getBoundingClientRect();
+  draggingToolbar = true;
+  dragStartX = event.clientX;
+  dragStartY = event.clientY;
+  dragOriginLeft = rect.left;
+  dragOriginTop = rect.top;
+  toolbarElement.classList.add("spc-dragging");
+  document.addEventListener("mousemove", handleToolbarDragMove, true);
+  document.addEventListener("mouseup", handleToolbarDragEnd, true);
+  applyDocumentCursorStyle();
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+/**
+ * 处理工具条拖拽中的鼠标移动。
+ * @param {MouseEvent} event 鼠标事件
+ */
+function handleToolbarDragMove(event) {
+  if (!draggingToolbar || !toolbarElement) {
+    return;
+  }
+  const margin = 12;
+  const rect = toolbarElement.getBoundingClientRect();
+  const toolbarWidth = rect.width || 360;
+  const toolbarHeight = rect.height || 420;
+
+  const nextLeftRaw = dragOriginLeft + (event.clientX - dragStartX);
+  const nextTopRaw = dragOriginTop + (event.clientY - dragStartY);
+  const maxLeft = Math.max(margin, window.innerWidth - toolbarWidth - margin);
+  const maxTop = Math.max(margin, window.innerHeight - toolbarHeight - margin);
+  const nextLeft = clampValue(nextLeftRaw, margin, maxLeft);
+  const nextTop = clampValue(nextTopRaw, margin, maxTop);
+
+  toolbarElement.style.left = `${nextLeft}px`;
+  toolbarElement.style.top = `${nextTop}px`;
+  toolbarElement.style.right = "auto";
+  toolbarElement.style.bottom = "auto";
+  event.preventDefault();
+}
+
+/**
+ * 处理工具条拖拽结束。
+ * @param {MouseEvent} event 鼠标事件
+ */
+function handleToolbarDragEnd(event) {
+  stopToolbarDrag();
+  if (event) {
+    event.preventDefault();
+  }
+}
+
+/**
  * 创建页面内工具条节点并绑定事件。
  */
 function ensureToolbarElement() {
@@ -768,6 +888,7 @@ function ensureToolbarElement() {
   document.documentElement.appendChild(toolbarElement);
 
   toolbarRefs = {
+    header: toolbarElement.querySelector(".spc-header"),
     statusDot: toolbarElement.querySelector('[data-role="statusDot"]'),
     status: toolbarElement.querySelector('[data-role="status"]'),
     togglePickerBtn: toolbarElement.querySelector('[data-role="togglePicker"]'),
@@ -782,6 +903,10 @@ function ensureToolbarElement() {
   };
 
   applyLocaleToToolbar();
+
+  if (toolbarRefs.header) {
+    toolbarRefs.header.addEventListener("mousedown", handleToolbarDragStart);
+  }
 
   toolbarRefs.closeBtn.addEventListener("click", () => {
     setPickerEnabled(false);
@@ -893,6 +1018,9 @@ function positionToolbarNearPoint(clickX, clickY) {
 function setToolbarVisible(visible) {
   ensureToolbarElement();
   toolbarVisible = Boolean(visible);
+  if (!toolbarVisible) {
+    stopToolbarDrag();
+  }
   toolbarElement.classList.toggle("spc-hidden", !toolbarVisible);
   if (toolbarVisible) {
     renderToolbar();
@@ -1033,6 +1161,10 @@ function handleMouseMove(event) {
   if (!pickerEnabled) {
     return;
   }
+  if (draggingToolbar) {
+    updateOverlayRect(null);
+    return;
+  }
   const target = event.target instanceof Element ? event.target : null;
   if (!target || target.id === SELECTOR_OVERLAY_ID || isInsideToolbar(target)) {
     updateOverlayRect(null);
@@ -1047,7 +1179,7 @@ function handleMouseMove(event) {
  * @param {MouseEvent} event 点击事件
  */
 function handleClick(event) {
-  if (!pickerEnabled) {
+  if (!pickerEnabled || draggingToolbar) {
     return;
   }
   const target = event.target instanceof Element ? event.target : hoverElement;
@@ -1093,13 +1225,13 @@ function setPickerEnabled(enabled) {
     document.addEventListener("mousemove", handleMouseMove, true);
     document.addEventListener("click", handleClick, true);
     document.addEventListener("keydown", handleKeydown, true);
-    document.documentElement.style.cursor = "crosshair";
+    applyDocumentCursorStyle();
     setToast(getLocaleText("toastPickerEnabled"));
   } else {
     document.removeEventListener("mousemove", handleMouseMove, true);
     document.removeEventListener("click", handleClick, true);
     document.removeEventListener("keydown", handleKeydown, true);
-    document.documentElement.style.cursor = "";
+    applyDocumentCursorStyle();
     hoverElement = null;
     updateOverlayRect(null);
   }
